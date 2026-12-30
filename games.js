@@ -7,11 +7,15 @@ function challenge(z){
  const a=L.stations[z]
  if(!a||!L.reach(state,me,'game',z))return
  game={z,wait:false}
- box('<div class="gamehead"><b>'+a[3]+'</b><button onclick="dismissGame()">กลับทะเล ×</button></div><div id="board"></div><div id="status" aria-live="polite"></div>')
+ box('<div class="gamehead">'+Actors.draw(hero)+'<b>'+a[3]+'</b><button onclick="dismissGame()">กลับทะเล ×</button></div><div id="board"></div><div id="status" aria-live="polite"></div>')
  $('board').parentNode.classList.add('puzzlePanel')
  ;[null,sortWaste,jigsaw,memory,turtle,signal,pipes,crate][z](game)
 }
 function later(g,ms,fn){setTimeout(()=>{if(game===g&&$('board'))fn()},ms)}
+function puzzled(text){
+ Actors.react(document.querySelector('.gamehead .actor'),'confused',1150)
+ if(text)statusText(text)
+}
 function statusText(text){if($('status'))$('status').textContent=text}
 function stage(body,description,feedback=''){
  $('board').innerHTML='<p class=instructions>'+description+'</p>'+body
@@ -20,6 +24,7 @@ function stage(body,description,feedback=''){
 function success(g){
  if(game!==g||g.finished)return
  g.finished=true;g.wait=true
+ Actors.react(document.querySelector('.gamehead .actor'),'happy')
  statusText('เยี่ยมมาก! ทำสำเร็จแล้ว')
  later(g,650,()=>{
   const repeat=done.includes(g.z)
@@ -45,7 +50,7 @@ function sortWaste(g){
  }
  controls(g,(i,b)=>{
  const d=g.deck[g.n][2]
- if(i!==d)return statusText(['ของชิ้นนี้สะอาดและนำกลับไปแปรรูปได้','วัสดุหลายชั้นหรือเปื้อนมาก แยกรีไซเคิลได้ยาก','เปลือกผลไม้นำไปทำปุ๋ยได้'][d])
+ if(i!==d)return puzzled(['ของชิ้นนี้สะอาดและนำกลับไปแปรรูปได้','วัสดุหลายชั้นหรือเปื้อนมาก แยกรีไซเคิลได้ยาก','เปลือกผลไม้นำไปทำปุ๋ยได้'][d])
  b.classList.add('right');g.n++
  if(g.n===6)return success(g)
  g.wait=true;statusText('ถูกต้อง!');later(g,340,()=>{g.wait=false;draw()})
@@ -63,7 +68,7 @@ function jigsaw(g){
  if(g.pic<0){
  g.pic=i;g.order=shuffle([0,1,2,3,4,5,6,7,8]);if(g.order.every((a,j)=>a===j))g.order.reverse();g.selected=-1
  }else if(g.selected<0)g.selected=i
- else{let a=g.selected;[g.order[a],g.order[i]]=[g.order[i],g.order[a]];g.selected=-1}
+ else{let a=g.selected;if(i!==a&&(g.order[a]===a||g.order[i]===i))puzzled();[g.order[a],g.order[i]]=[g.order[i],g.order[a]];g.selected=-1}
  draw()
  })
 }
@@ -80,7 +85,7 @@ function memory(g){
  if(g.deck[a]===g.deck[b]){
  g.matched.push(a,b);g.up=[];draw();statusText('พบคู่'+species[g.deck[a]]+'แล้ว')
  if(g.matched.length===8)success(g)
- }else{g.wait=true;statusText('ลองจำตำแหน่งไว้แล้วเปิดใหม่');later(g,930,()=>{g.wait=false;g.up=[];draw()})}
+ }else{g.wait=true;puzzled('ลองจำตำแหน่งไว้แล้วเปิดใหม่');later(g,930,()=>{g.wait=false;g.up=[];draw()})}
  }
  });draw()
 }
@@ -94,7 +99,7 @@ function squares(g,title,desc){
 function turtle(g){
  Object.assign(g,{pos:20,end:4,actor:'🐢',goal:'🌊',walls:[2,5,7,9,11,14,16,18,23]})
  function draw(){squares(g,'แตะช่องข้างตัวเต่าเพื่อเปิดทางไปทะเล 🌊','ไปได้ทีละช่อง บน ล่าง ซ้าย หรือขวา')}
- controls(g,i=>{if(!nextTo(g.pos,i)||g.walls.includes(i))return statusText('แตะช่องติดกับเต่าที่ไม่มีหินขวาง')
+ controls(g,i=>{if(!nextTo(g.pos,i)||g.walls.includes(i))return puzzled('แตะช่องติดกับเต่าที่ไม่มีหินขวาง')
  g.pos=i;draw();if(i===g.end)success(g)})
  draw()
 }
@@ -113,7 +118,7 @@ function signal(g){
  }
  controls(g,(i,b)=>{
  if(i===4)return blink()
- if(i!==g.seq[g.n]){g.n=0;statusText('ลองเริ่มใหม่ หรือกดดูอีกครั้ง');return}
+ if(i!==g.seq[g.n]){g.n=0;puzzled('ลองเริ่มใหม่ หรือกดดูอีกครั้ง');return}
  g.n++;b.classList.add('lit');later(g,220,()=>b.classList.remove('lit'));statusText('ถูกแล้ว • '+g.n+'/4')
  if(g.n===4)success(g)
  });blink()
@@ -133,6 +138,8 @@ function pipes(g){
  }
  stage('<div class=water><span>💧</span><div class=tubes>'+g.mask.map((m,i)=>tile(i,'<svg viewBox="0 0 60 60">'+['30 0','60 30','30 60','0 30'].map((end,n)=>m&(1<<n)?'<path d="M30 30 L'+end+'"/>':'').join('')+'</svg>',seen.has(i)?'wet':'','aria-label="หมุนท่อ '+(i+1)+'"')).join('')+'</div><span>🧴</span></div>','แตะหมุนท่อให้น้ำจากซ้ายบนไหลถึงขวดขวาล่าง','ท่อสีฟ้าคือส่วนที่น้ำไหลถึงแล้ว')
  if(seen.has(8)&&(g.mask[8]&2))success(g)
+ else if(g.flow>seen.size)puzzled('น้ำไหลได้สั้นลง ลองหมุนท่อให้ต่อกันนะ')
+ g.flow=seen.size
  }
  controls(g,i=>{g.mask[i]=rot(g.mask[i]);draw()});draw()
 }
@@ -142,11 +149,11 @@ function crate(g){
  $('board').querySelector('.tiles').insertAdjacentHTML('afterend',tile(25,'ถอย 1 ก้าว','undo'))}
  controls(g,i=>{
  if(i===25){if(g.history.length)[g.pos,g.box]=g.history.pop();g.push=false;draw();return}
- if(!nextTo(g.pos,i)||g.walls.includes(i))return statusText('แตะช่องที่อยู่ติดกับปู')
+ if(!nextTo(g.pos,i)||g.walls.includes(i))return puzzled('แตะช่องที่อยู่ติดกับปู')
  let to=g.box
  if(i===g.box){
  to=i+i-g.pos
- if(to<0||to>=25||!nextTo(i,to)||g.walls.includes(to))return statusText('ทางตันแล้ว ลองถอย 1 ก้าว')
+ if(to<0||to>=25||!nextTo(i,to)||g.walls.includes(to))return puzzled('ทางตันแล้ว ลองถอย 1 ก้าว')
  if(hero!==2&&!g.push){g.push=true;return statusText('อีกนิด! แตะลังอีกครั้ง')}
  }
  g.history.push([g.pos,g.box]);g.pos=i;g.box=to;g.push=false;draw()

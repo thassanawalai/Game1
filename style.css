@@ -233,3 +233,67 @@ body.seaMode #sea{background:#77dfeb}
 .tubes .wet svg{stroke:#128ed3}
 @media(max-width:600px){#guide{bottom:15px;left:auto;right:10px;transform:none;max-width:calc(100% - 116px)}.puzzlePanel{padding:10px}.seapick{grid-template-columns:repeat(2,min(30vw,19vh))}.jigrow,.water,.lamps{gap:6px}}
 @media(max-height:480px){.puzzlePanel{padding:7px 13px;--cell:clamp(31px,calc((100vh - 211px)/5),48px);--piece:min(17vh,21vw)}.instructions,#status{margin:4px 0;font-size:14px}.tiles{margin:3px auto;gap:3px}.gamehead button,#board .undo{padding:4px 12px;min-height:30px}.lamps{margin:14px auto}.gamehead{padding-bottom:4px}}
+/* Each joint turns around its attachment on the character. */
+.actor{display:inline-block;position:relative;vertical-align:middle;width:90px;line-height:0;pointer-events:none;flex:none}
+.actor svg{display:block;width:100%;height:auto;overflow:visible}
+.actor g,.actor ellipse{transform-box:view-box}
+.actor .headRig{transform-origin:60px 88px}
+.actor .bodyRig,.actor .floor{transform-origin:60px 124px}
+.actor .armL{transform-origin:34px 94px}
+.actor .armR{transform-origin:86px 94px}
+.actor .footL{transform-origin:45px 108px}
+.actor .footR{transform-origin:75px 108px}
+.actor .bunny{transform-origin:60px 42px}
+.actor .squirrel{transform-origin:79px 104px}
+.actor .eyes{transform-origin:60px 69px}
+.actor .look,.actor .moodSign{display:none}
+.actor.idle .usual,.actor.discover .alertLook,.actor.confused .unsureLook,.actor.happy .cheerLook,.actor.victory .cheerLook{display:inline}
+.actor .moodSign{position:absolute;top:-16%;right:3%;width:33%;height:32%;align-items:center;justify-content:center;background:#ffe476;border:2px solid #392839;border-radius:50%;transform:rotate(10deg);color:#58332b;font:bold 26px/1 Arial}
+.discover .moodSign,.confused .moodSign{display:flex;animation:popSign .35s ease-out}
+.discover .moodSign:after{content:"!"}
+.confused .moodSign{background:#d4cafa;right:-8%;top:-2%}
+.confused .moodSign:after{content:"?"}
+@keyframes popSign{0%{transform:translateY(8px) scale(.2)}72%{transform:translateY(-3px) scale(1.18) rotate(12deg)}}
+@keyframes eyesClose{0%,92%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.06)}}
+@keyframes drift{50%{transform:translateY(-4px)}}
+@keyframes headTilt{0%,100%{transform:rotate(0)}24%,65%{transform:rotate(-19deg)}82%{transform:rotate(4deg)}}
+@keyframes spot{0%,100%{transform:translateY(0)}30%{transform:translateY(-11px)}55%{transform:translateY(0)}75%{transform:translateY(-4px)}}
+@keyframes leap{0%,100%{transform:translateY(0);animation-timing-function:ease-out}48%{transform:translateY(-29px);animation-timing-function:ease-in}}
+@keyframes shadowJump{50%{transform:scaleX(.58);opacity:.08}}
+@keyframes earSwing{0%,100%{transform:rotate(0)}33%{transform:rotate(-10deg)}70%{transform:rotate(9deg)}}
+@keyframes boogie{0%,50%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translate(-5px,-14px) rotate(-10deg)}75%{transform:translate(5px,-14px) rotate(10deg)}}
+@keyframes waveL{0%,100%{transform:rotate(10deg)}50%{transform:rotate(98deg)}}
+@keyframes waveR{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(-98deg)}}
+@keyframes kick{50%{transform:rotate(37deg)}}
+.actor.idle .bodyRig{animation:drift 2s ease-in-out infinite}
+.actor.idle .eyes{animation:eyesClose 4.5s infinite}
+.actor.confused .headRig{animation:headTilt 1s ease-in-out}
+.actor.discover .bodyRig{animation:spot .56s}
+.actor.discover .armL,.actor.happy .armL{animation:waveL .56s ease-in-out 2}
+.actor.discover .armR,.actor.happy .armR{animation:waveR .56s ease-in-out 2}
+.actor.happy .bodyRig{animation:leap .56s 2}
+.actor.happy .floor{animation:shadowJump .56s 2}
+.actor.victory .bodyRig{animation:boogie 1s ease-in-out infinite}
+.actor.victory .armL{animation:waveL 1s infinite}
+.actor.victory .armR{animation:waveR 1s -.5s infinite}
+.actor.victory .footL{animation:kick 1s infinite}
+.actor.victory .footR{animation:kick 1s -.5s infinite}
+.actor.victory .bunny,.actor.victory .squirrel,.actor.happy .bunny,.actor.happy .squirrel{animation:earSwing .62s infinite}
+.parade{display:flex;align-items:flex-end;justify-content:center;gap:1%;margin:22px auto 12px}
+.parade .actor{width:min(21%,24vh,132px)}
+.samples .parade{margin:44px auto 24px}
+#me .actor,#others .actor{width:95px}
+#me:before{display:none}
+.player .actor{margin-bottom:-4px}
+.player .actor .floor{opacity:0}
+#me.overlap{margin:-42px 0 0 -83px}
+.puzzlePanel .gamehead{position:relative;min-height:48px;padding-left:60px}
+.puzzlePanel .actor{width:51px;position:absolute;left:0;bottom:2px}
+.puzzlePanel .moodSign{font-size:16px;border-width:1.5px}
+.puzzlePanel .actor.happy .bodyRig{animation-duration:.45s}
+.puzzlePanel .gamehead b{text-align:left;line-height:1.12}
+.reward{margin:18px auto 6px;width:min(24vh,114px)}
+.reward .actor{width:100%}
+@media(max-height:480px){.puzzlePanel .gamehead{min-height:38px;padding-left:48px}.puzzlePanel .actor{width:40px;bottom:0}.puzzlePanel .moodSign{font-size:13px}}
+@media(max-width:380px){.puzzlePanel .gamehead b{font-size:1em}.gamehead button{font-size:13px}.parade .moodSign{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.actor *{animation:none!important}.actor.confused .headRig{transform:rotate(-12deg)}.actor.happy .armL,.actor.victory .armL{transform:rotate(86deg)}.actor.happy .armR,.actor.victory .armR{transform:rotate(-86deg)}}

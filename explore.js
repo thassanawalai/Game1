@@ -39,7 +39,7 @@ function intro(){box((room?'<h2>เลขห้อง '+room+'</h2>':'<b>ด่�
 function play(tutorial){
  game=null;
  stopMove();document.body.classList.add('seaMode');running=true;open=false;acting=false;until=0;zone=-1;done=L.completed(state)
- app.innerHTML='<div id=world><div id=lagoon><div id=props></div><div id=others></div><div id=me class=player>'+face(hero)+'<span class=tag>'+safe(nick)+'</span></div></div><div id=top>'+B('☰','menu()')+'<button onclick="list()" id=score></button></div><div id=area></div><div id=mini><div id=viewfinder></div><div id=dots></div><i id=you></i></div><div id=pad class=pad><div id=knob></div></div><div id=guide><div id=cargo></div><div id=hint></div></div></div>'
+ app.innerHTML='<div id=world><div id=lagoon><div id=props></div><div id=others></div><div id=me class=player>'+Actors.draw(hero)+'<span class=tag>'+safe(nick)+'</span></div></div><div id=top>'+B('☰','menu()')+'<button onclick="list()" id=score></button></div><div id=area></div><div id=mini><div id=viewfinder></div><div id=dots></div><i id=you></i></div><div id=pad class=pad><div id=knob></div></div><div id=guide><div id=cargo></div><div id=hint></div></div></div>'
  $('props').onclick=e=>{
  const b=e.target.closest('[data-hit]')
  if(!b||open||acting)return
@@ -54,7 +54,7 @@ function play(tutorial){
  pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))drag(e)}
  pad.onlostpointercapture=stopMove
  pad.onpointerup=pad.onpointercancel=stopMove
- app.scrollTop=0;render();paint()
+ app.scrollTop=0;render();open=tutorial;paint()
  if(done.length===8)win();else if(tutorial)intro()
 }
 function stopMove(){dx=dy=0;keys={};if($('knob'))$('knob').style.transform=''}
@@ -75,7 +75,13 @@ function render(){
  team();mini()
 }
 function team(){
- $('others').innerHTML=people.filter(p=>p.hero!==hero).map(p=>'<div class=player style="'+pos(p.x,p.y)+'">'+face(p.hero)+'<span class=tag>'+safe(p.nick)+'</span></div>').join('')
+ const others=$('others'),friends=people.filter(p=>p.hero!==hero)
+ for(const node of [...others.children])if(!friends.some(p=>node.id==='friend'+p.hero))node.remove()
+ for(const p of friends){
+  let node=$('friend'+p.hero)
+  if(!node){node=document.createElement('div');node.className='player';node.id='friend'+p.hero;node.innerHTML=Actors.draw(p.hero)+'<span class=tag></span>';others.appendChild(node)}
+  node.lastChild.textContent=safe(p.nick);node.style.cssText=pos(p.x,p.y)
+ }
 }
 function mini(){
  const dest=new Set(L.carried(state,me).map(o=>o.d))
@@ -95,16 +101,22 @@ function paint(){
  $('you').style.cssText=pct(me.x,me.y)
  $('viewfinder').style.cssText=pct(camX,camY)+';width:'+vw/W*100+'%;height:'+vh/H*100+'%'
  let z=zoneAt(me)
- let near=null
+ let near=null,newlyFound=null
  for(const el of $('props').children){
  const type=el.dataset.hit,id=+el.dataset.id
  const point=type==='take'?L.objects[id]:type==='drop'?L.docks[id]:L.stations[id]
  let d=type==='take'?L.distance(me,point.x,point.y):L.distance(me,point[0],point[1])
+ const visible=d<(hero===1?550:415)&&Math.abs(me.x-el.offsetLeft)<vw*.47&&Math.abs(me.y-el.offsetTop)<vh*.47
  el.style.visibility=d<(hero===1?550:415)?'visible':'hidden'
+ const task=type==='game'?id:0
+ if(!open&&type!=='drop'&&visible&&!found.includes(task)&&!done.includes(task)){
+   found.push(task);newlyFound=task
+ }
  let allowed=L.reach(state,me,type,id)
  el.classList.toggle('near',allowed)
  if(allowed){near=el;if(type==='game')z=id;else z=0}
  }
+ if(newlyFound!==null)Actors.react($('me').querySelector('.actor'),'discover',1450)
  if(zone!==z){zone=z;if(!seen.includes(z)){seen.push(z);mini()}}
  $('area').textContent=L.zones[z][0]+' • '+L.count(state,z)+'/'+L.total(z)
  const bag=L.carried(state,me)
@@ -140,8 +152,9 @@ function update(s,message){
  if(game&&done.includes(game.z)&&!prev.includes(game.z))dismissGame()
  let completed=done.filter(i=>!prev.includes(i))
  if(message)notify(message)
+ if(message&&message.startsWith('ผิดถัง'))Actors.react($('me').querySelector('.actor'),'confused')
  if(done.length===8&&prev.length<8){game=null;win();return}
- if(completed.length&&!open)box('<b>ภารกิจสำเร็จ • +'+100*completed.length+' ★</b>'+completed.map(i=>'<h2>'+L.zones[i][0]+'</h2><p>'+L.zones[i][2]+'</p>').join('')+B('สำรวจต่อ','closeBox()','go'))
+ if(completed.length&&!open)box('<div class=reward>'+Actors.draw(hero,'happy')+'</div><b>ภารกิจสำเร็จ • +'+100*completed.length+' ★</b>'+completed.map(i=>'<h2>'+L.zones[i][0]+'</h2><p>'+L.zones[i][2]+'</p>').join('')+B('สำรวจต่อ','closeBox()','go'))
 }
 async function submit(type,id){
  if(!running||acting||open)return

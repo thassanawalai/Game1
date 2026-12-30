@@ -7,7 +7,7 @@ for (let sub of ['heroes','maps']) for(let name of fs.readdirSync(__dirname+'/as
 const limits=new Map()
 setInterval(()=>limits.clear(),60000)
 const L=require('./lagoon')
-for (const f of ['lagoon.js','games.js','explore.js'])files.set('/'+f,f)
+for (const f of ['lagoon.js','actors.js','games.js','explore.js'])files.set('/'+f,f)
 function handle({action,room,token,hero,nick,x,y,type,id}){
  if(action==='create'||action==='join'){
  if(![0,1,2,3].includes(hero))return {error:'เลือกตัวละคร'}
