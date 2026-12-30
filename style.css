@@ -180,3 +180,56 @@ body.seaMode #sea{background:#77dfeb}
 #action:disabled{opacity:.93;background:#fff7e2;color:#584963}
 .tasklist article{font-weight:400;font-size:.85em;text-align:left;padding:10px;background:#e4f8ef;border-radius:12px}
 @media(max-width:600px){#guide{bottom:112px;max-width:94vw}#top{gap:4px;left:5px}#top button{padding:5px 7px}#mini{width:105px;height:70px}#area{left:5px}#action{max-width:131px}}
+#props button.thing,#props button.thing:hover,#props button.thing:active{pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);width:92px;height:92px;display:grid;place-items:center;padding:0;border:none;background:transparent;box-shadow:none}
+#props button.station{background:#fff3bb;border:4px solid var(--ink);border-radius:30px;box-shadow:0 6px 0 #393144}
+#props button.station.solved{background:#a2f0c3}
+#props button.station small{top:116%}
+#props button.near{outline:5px dashed white;outline-offset:5px}
+#props .item.near:before{display:none}
+#props .near small{background:#fff5a9;border:2px solid var(--ink)}
+#me.overlap{margin:-63px 0 0 -55px}
+#me.overlap .tag{display:none}
+#guide{max-width:calc(100% - 244px)}
+#guide #hint{line-height:1.25}
+.puzzlePanel{width:min(680px,100%);padding:15px 20px;--cell:clamp(33px,min(9vh,14vw),69px);--piece:clamp(48px,min(17vh,20vw),112px)}
+.gamehead,.jigrow,.water,.binset,.lamps{display:flex;align-items:center;justify-content:center;gap:12px}
+.gamehead{justify-content:space-between;padding-bottom:6px;border-bottom:2px solid #cbe5dd}
+.gamehead b{font-size:1.22em}
+.gamehead button,.undo,.again{font-size:.9em;padding:5px 12px;min-height:35px}
+.instructions{font-weight:bold;margin:9px 0}
+#status{min-height:1.6em;color:#006457;font-size:.93em;margin-top:8px}
+#board button{padding:0;min-height:0;overflow:hidden}
+#board .binset button{display:grid;place-items:center;gap:4px;padding:8px 5px;width:28%;background:#fceef0}
+#board .bin{font-size:29px;width:52px;height:55px;padding-top:15px;line-height:1.25}
+#board .bin:before{left:7px;right:7px;height:7px;top:5px}
+.bin.yellow{background:#ffdc6e}
+.sortObject{padding:6px;margin:8px auto 15px;background:#e3f7f4;border-radius:16px}
+.sortObject span{font-size:2em;vertical-align:middle}
+.seapick,.cards,.tiles,.jig,.tubes{display:grid;gap:8px;justify-content:center;margin:8px auto}
+.seapick,.cards{grid-template-columns:repeat(4,min(20vw,21vh,126px))}
+.seapick img,.cards img,.example img{display:block;width:100%;height:auto}
+#board .seapick button{font-size:.89em;padding-bottom:6px}
+.seapick img{margin-bottom:6px}
+.jig,.tubes{grid-template-columns:repeat(3,var(--piece));gap:2px;margin:0}
+#board .jig button,.tubes button{height:var(--piece);border-radius:6px;background-size:300% 300%;border:1px solid var(--ink);box-shadow:none;transform:none}
+#board .jig button.picked{outline:4px solid #f76090;outline-offset:-4px;opacity:.72}
+.example{width:min(21vw,26vh,147px);font-size:.86em}
+.example img{border-radius:12px;margin-bottom:7px}
+.cards button{height:min(20vw,21vh,126px);background:#98ddea;font-size:1.6em}
+#board .matched,#board .right{outline:4px solid #39c79a}
+.tiles{grid-template-columns:repeat(5,var(--cell));gap:4px}
+#board .tiles button{height:var(--cell);background:#f8e6c7;box-shadow:none;border:0;border-radius:8px;font-size:calc(var(--cell)*.64);line-height:1}
+#board .tiles .step{background:#b5f0d3}
+#board .tiles .wall{background:#dcd9e8}
+#board .tiles .end{background:#86dcfa}
+#board .undo,#board .again{padding:5px 16px;margin-top:4px}
+.lamps{margin:24px 0}
+.lamp{width:min(18vw,18vh,100px);height:min(18vw,18vh,100px);font-size:min(9vw,9vh,45px);border-radius:50%}
+.l0{background:#ffb2c4}.l1{background:#aeecc4}.l2{background:#9edffb}.l3{background:#ffe38c}
+#board .lit{transform:scale(1.14);color:white;background:#49356f;outline:4px solid #f8ae53}
+.water span{align-self:flex-start;font-size:1.6em}
+.water span:last-child{align-self:flex-end}
+.tubes svg{width:100%;height:100%;display:block;stroke:#a6b7c9;stroke-width:16;stroke-linecap:round}
+.tubes .wet svg{stroke:#128ed3}
+@media(max-width:600px){#guide{bottom:15px;left:auto;right:10px;transform:none;max-width:calc(100% - 116px)}.puzzlePanel{padding:10px}.seapick{grid-template-columns:repeat(2,min(30vw,19vh))}.jigrow,.water,.lamps{gap:6px}}
+@media(max-height:480px){.puzzlePanel{padding:7px 13px;--cell:clamp(31px,calc((100vh - 211px)/5),48px);--piece:min(17vh,21vw)}.instructions,#status{margin:4px 0;font-size:14px}.tiles{margin:3px auto;gap:3px}.gamehead button,#board .undo{padding:4px 12px;min-height:30px}.lamps{margin:14px auto}.gamehead{padding-bottom:4px}}

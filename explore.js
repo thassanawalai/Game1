@@ -1,4 +1,4 @@
-const L=Lagoon, key='ocean-explore-2', W=2400,H=1600
+const L=Lagoon, key='ocean-missions-3', W=2400,H=1600
 let state,me,seen=[],open=false,keys={},dx=0,dy=0,last=0,camX=0,camY=0,scale=1,acting=false,toast='',until=0,zone=-1,found=[],lastSave=0
 const locs=[[505,260],[1150,210],[1870,240],[2130,820],[1915,1345],[1160,1340],[440,1155],[335,740]]
 const zoneAt=p=>locs.map(([x,y],i)=>[i,L.distance(p,x,y)]).sort((a,b)=>a[1]-b[1])[0][0]
@@ -35,10 +35,19 @@ async function enter(){
  }catch(e){if(old.isConnected){choose();$('msg').textContent=e.message}}finally{pending=false}
 }
 function beginSolo(){me=L.player(hero,nick);state=L.fresh();seen=[];found=[];play(true);save()}
-function intro(){box((room?'<h2>เลขห้อง '+room+'</h2>':'<b>ด่าน 1 • ชายหาดแห่งขยะ</b>')+'<h2>ออกสำรวจ 8 โซน</h2><p>ลากจอยซ้ายหรือกดปุ่มลูกศรเพื่อว่ายน้ำ<br>เข้าใกล้ของแล้วกดปุ่มขวา หรือกด Space</p><p>ลองหาขวดใกล้ร่มชมพู แล้วว่ายไปส่งถังสีเขียว ♻<br>จุดสีเหลืองบนแผนที่ย่อบอกจุดส่งของ</p>'+B('ลงทะเล','closeBox()','go'))}
+function intro(){box((room?'<h2>เลขห้อง '+room+'</h2>':'<b>ด่าน 1 • ชายหาดแห่งขยะ</b>')+'<h2>ออกสำรวจ 8 โซน</h2><p>ลากจอยซ้ายหรือกดปุ่มลูกศรเพื่อว่ายน้ำ<br>ว่ายเข้าใกล้แล้วแตะของเพื่อเก็บ แตะถังเพื่อทิ้ง</p><p>แตะป้ายเกมเมื่ออยู่ใกล้เพื่อเล่นมินิเกมทั้ง 7 จุด<br>แผนที่ย่อจะแสดงจุดส่งของเป็นสีเหลือง</p>'+B('ลงทะเล','closeBox()','go'))}
 function play(tutorial){
+ game=null;
  stopMove();document.body.classList.add('seaMode');running=true;open=false;acting=false;until=0;zone=-1;done=L.completed(state)
- app.innerHTML='<div id=world><div id=lagoon><div id=props></div><div id=others></div><div id=me class=player>'+face(hero)+'<span class=tag>'+safe(nick)+'</span></div></div><div id=top>'+B('☰','menu()')+'<button onclick="list()" id=score></button></div><div id=area></div><div id=mini><div id=viewfinder></div><div id=dots></div><i id=you></i></div><div id=pad class=pad><div id=knob></div></div><div id=guide><div id=cargo></div><div id=hint></div></div><button class=go id=action onclick="action()">สำรวจ</button></div>'
+ app.innerHTML='<div id=world><div id=lagoon><div id=props></div><div id=others></div><div id=me class=player>'+face(hero)+'<span class=tag>'+safe(nick)+'</span></div></div><div id=top>'+B('☰','menu()')+'<button onclick="list()" id=score></button></div><div id=area></div><div id=mini><div id=viewfinder></div><div id=dots></div><i id=you></i></div><div id=pad class=pad><div id=knob></div></div><div id=guide><div id=cargo></div><div id=hint></div></div></div>'
+ $('props').onclick=e=>{
+ const b=e.target.closest('[data-hit]')
+ if(!b||open||acting)return
+ let type=b.dataset.hit,id=+b.dataset.id
+ if(!L.reach(state,me,type,id)){notify('ว่ายเข้าใกล้อีกนิดแล้วแตะอีกครั้ง');paint();return}
+ stopMove()
+ if(type==='game')challenge(id);else submit(type,id)
+ }
  const pad=$('pad')
  function drag(e){const r=pad.getBoundingClientRect(),a=(e.clientX-r.left)/r.width-.5,b=(e.clientY-r.top)/r.height-.5,f=Math.max(.2,Math.hypot(a,b));dx=a/f;dy=b/f;$('knob').style.transform='translate('+dx*54+'%,'+dy*54+'%)'}
  pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);drag(e)}
@@ -55,10 +64,12 @@ function render(){
  if(!running)return
  done=L.completed(state)
  $('score').textContent=(room?'ห้อง '+room+'  ':'ภารกิจ ')+done.length+'/8 • '+done.length*100+' ★'
- $('props').innerHTML=L.docks.map(([x,y,name,k],i)=>'<div class="thing dock" style="'+pos(x,y)+'">'+icon(k)+'<small>'+name+'</small></div>').join('')+
- L.objects.map(o=>state.delivered.includes(o.id)||state.holders[o.id]!=null?'':'<div id="o'+o.id+'" class="thing item '+o.kind+'Item" style="'+pos(o.x,o.y)+'"><div>'+icon(o.kind)+'</div><small>'+o.label+'</small></div>').join('')+
- [[2070,635],[1770,745],[1900,880],[2090,800]].map(([x,y])=>'<span class=rock style="'+pos(x,y)+'">🪨</span>').join('')+
- '<div class=rock style="left:1930px;top:1080px">🐢</div><div class=rock style="left:1750px;top:1150px">🪼</div>'
+ function point(x,y,type,i,art,label,css){
+ return '<button id="'+type+i+'" class="thing '+css+'" data-hit="'+type+'" data-id="'+i+'" style="'+pos(x,y)+'" aria-label="'+label+'"><div>'+art+'</div><small>'+label+'</small></button>'
+ }
+ $('props').innerHTML=L.docks.map(([x,y,name,k],i)=>point(x,y,'drop',i,icon(k),name,'dock')).join('')+
+ L.objects.map(o=>state.delivered.includes(o.id)||state.holders[o.id]!=null?'':point(o.x,o.y,'take',o.id,icon(o.kind),o.label,'item')).join('')+
+ L.stations.map((a,i)=>a?point(a[0],a[1],'game',i,a[2],(done.includes(i)?'✓ ':'')+a[3],'station'+(done.includes(i)?' solved':'')):'').join('')
  const bag=L.carried(state,me)
  $('cargo').textContent='กระเป๋า '+bag.length+'/'+L.cap(me)+(bag.length?' • '+bag.map(o=>o.kind==='glass'?'พิกัด':o.label).join(' · '):'')
  team();mini()
@@ -84,22 +95,25 @@ function paint(){
  $('you').style.cssText=pct(me.x,me.y)
  $('viewfinder').style.cssText=pct(camX,camY)+';width:'+vw/W*100+'%;height:'+vh/H*100+'%'
  let z=zoneAt(me)
- const closest=L.nearby(state,me);if(closest&&closest.type==='take')z=L.objects[closest.id].z
+ let near=null
+ for(const el of $('props').children){
+ const type=el.dataset.hit,id=+el.dataset.id
+ const point=type==='take'?L.objects[id]:type==='drop'?L.docks[id]:L.stations[id]
+ let d=type==='take'?L.distance(me,point.x,point.y):L.distance(me,point[0],point[1])
+ el.style.visibility=d<(hero===1?550:415)?'visible':'hidden'
+ let allowed=L.reach(state,me,type,id)
+ el.classList.toggle('near',allowed)
+ if(allowed){near=el;if(type==='game')z=id;else z=0}
+ }
  if(zone!==z){zone=z;if(!seen.includes(z)){seen.push(z);mini()}}
  $('area').textContent=L.zones[z][0]+' • '+L.count(state,z)+'/'+L.total(z)
- const hit=L.nearby(state,me),bag=L.carried(state,me)
- for(const o of L.objects){
- let el=$('o'+o.id);if(!el)continue
- const d=L.distance(me,o.x,o.y)
- el.style.visibility=d<(hero===1?470:335)?'visible':'hidden'
- el.classList.toggle('near',d<=(o.kind==='glass'?182:86))
- }
- const btn=$('action');btn.disabled=!hit||acting
- btn.textContent=acting?'รอสักครู่':hit?hit.label:'ว่ายเข้าใกล้'
- let msg=done.includes(z)?'โซนนี้สะอาดแล้ว ลองสำรวจโซนอื่น':L.zones[z][1]
+ const bag=L.carried(state,me)
+ let msg=done.includes(z)?'สำรวจโซนอื่น หรือแตะป้ายเพื่อเล่นซ้ำ':L.zones[z][1]
  if(bag.length){let [x,y,n]=L.docks[bag[0].d],dir=Math.round(Math.atan2(y-me.y,x-me.x)*4/Math.PI)
- msg= L.distance(me,x,y)<=94?'ถึง'+n+'แล้ว กดส่งได้เลย':['→','↘','↓','↙','←','↖','↑','↗'][(dir+8)%8]+' ไปที่'+n}
- if(hit&&hit.type==='take'&&L.objects[hit.id].kind==='glass')msg='อยู่ห่าง ๆ แล้วแจ้งพิกัด ห้ามจับเศษแก้ว'
+ msg=['→','↘','↓','↙','←','↖','↑','↗'][(dir+8)%8]+' ไปที่ถัง'+n}
+ $('me').classList.toggle('overlap',!!near&&Math.hypot(me.x-near.offsetLeft,me.y-near.offsetTop)<60)
+ if(near){let t=near.dataset.hit
+ msg=t==='game'?'แตะป้าย '+near.getAttribute('aria-label')+' เพื่อเล่น':t==='drop'?'แตะถังเพื่อวางของ':'แตะของเพื่อเก็บเข้ากระเป๋า'}
  $('hint').textContent=performance.now()<until?toast:msg
 }
 function move(dt){
@@ -113,7 +127,7 @@ function move(dt){
  if(x||y||performance.now()<until+150||acting)paint()
 }
 function frame(t){move(Math.min(.06,(t-last)/1000));last=t;requestAnimationFrame(frame)}
-onkeydown=e=>{if(!running||open)return;if(e.key.startsWith('Arrow')){e.preventDefault();keys[e.key]=1}if(e.code==='Space'){e.preventDefault();if(!e.repeat)action()}}
+onkeydown=e=>{if(!running||open)return;if(e.key.startsWith('Arrow')){e.preventDefault();keys[e.key]=1}}
 onkeyup=e=>delete keys[e.key];window.onblur=stopMove
 onresize=()=>{if(running)paint()}
 addEventListener('pagehide',()=>{if(running)save()})
@@ -123,17 +137,18 @@ function list(){
 }
 function update(s,message){
  const prev=done;state=s;render();paint();save()
+ if(game&&done.includes(game.z)&&!prev.includes(game.z))dismissGame()
  let completed=done.filter(i=>!prev.includes(i))
  if(message)notify(message)
- if(done.length===8&&prev.length<8){win();return}
+ if(done.length===8&&prev.length<8){game=null;win();return}
  if(completed.length&&!open)box('<b>ภารกิจสำเร็จ • +'+100*completed.length+' ★</b>'+completed.map(i=>'<h2>'+L.zones[i][0]+'</h2><p>'+L.zones[i][2]+'</p>').join('')+B('สำรวจต่อ','closeBox()','go'))
 }
-async function action(){
+async function submit(type,id){
  if(!running||acting||open)return
- const hit=L.nearby(state,me);if(!hit)return
- if(!room){const message=L.perform(state,me,hit.type,hit.id);update(state,message);paint();return}
+ if(!L.reach(state,me,type,id))return
+ if(!room){const message=L.perform(state,me,type,id);update(state,message);paint();return}
  let e=epoch;acting=true
- try{const r=await api('interact',{x:me.x,y:me.y,type:hit.type,id:hit.id});if(epoch===e)update(r.state,r.message)}
+ try{const r=await api('interact',{x:me.x,y:me.y,type,id});if(epoch===e)update(r.state,r.message)}
  catch(err){if(epoch===e)notify('ติดต่อห้องไม่ได้ ลองอีกครั้ง')}
  finally{if(e===epoch){acting=false;paint()}}
 }
