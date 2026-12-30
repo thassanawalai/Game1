@@ -6,33 +6,42 @@ for (let sub of ['heroes','maps']) for(let name of fs.readdirSync(__dirname+'/as
 }
 const limits=new Map()
 setInterval(()=>limits.clear(),60000)
-function handle({action,room,token,hero,nick,x,y,i}){
+const L=require('./lagoon')
+for (const f of ['lagoon.js','explore.js'])files.set('/'+f,f)
+function handle({action,room,token,hero,nick,x,y,type,id}){
  if(action==='create'||action==='join'){
  if(![0,1,2,3].includes(hero))return {error:'เลือกตัวละคร'}
-}
- if(action==='create'){if(rooms.size>=200)return {error:'ห้องเต็มแล้ว'};do room=String(crypto.randomInt(100000,1000000));while(rooms.has(room));rooms.set(room,{players:new Map(),done:[]})}
- let r=rooms.get(room);if(!r)return {error:'ไม่พบห้อง กรุณาตรวจรหัสอีกครั้ง'}
- let added=false
- if(action==='create'||action==='join'){
- if(![0,1,2,3].includes(hero))return {error:'เลือกตัวละคร'}
- if([...r.players.values()].some(u=>u.hero===hero))return {error:'เพื่อนเลือกตัวนี้แล้ว ลองเลือกตัวอื่นนะ'}
- token=crypto.randomUUID();r.players.set(token,{hero,nick:String(nick).slice(0,14),x:50,y:50})
  }
- let u=r.players.get(token);if(!u)return {error:'กรุณาเข้าห้องใหม่'}
+ if(action==='create'){
+ if(rooms.size>=200)return {error:'ห้องเต็มแล้ว'}
+ do room=String(crypto.randomInt(100000,1000000));while(rooms.has(room))
+ rooms.set(room,{players:new Map(),state:L.fresh()})
+ }
+ const r=rooms.get(room)
+ if(!r)return {error:'ไม่พบห้อง กรุณาตรวจรหัสอีกครั้ง'}
+ if(action==='create'||action==='join'){
+ if([...r.players.values()].some(u=>u.hero===hero))return {error:'เพื่อนเลือกตัวนี้แล้ว ลองเลือกตัวอื่นนะ'}
+ token=crypto.randomUUID();r.players.set(token,L.player(hero,String(nick).slice(0,14)))
+ }
+ const u=r.players.get(token)
+ if(!u)return {error:'กรุณาเข้าห้องใหม่'}
  r.ts=u.ts=Date.now()
- if(action==='leave')r.players.delete(token)
- if(action==='sync'&&Number.isFinite(x)&&Number.isFinite(y)){u.x=x;u.y=y}
- if(action==='finish'&&Number.isInteger(i)&&i>=0&&i<8&&!r.done.includes(i)){r.done.push(i);added=true}
- return {room,token,people:[...r.players.values()],done:r.done,added}
+ if(action==='leave'){L.release(r.state,u);r.players.delete(token)}
+ let message=''
+ if(['sync','interact'].includes(action)&&Number.isFinite(x)&&Number.isFinite(y)){
+ u.x=Math.max(210,Math.min(2190,x));u.y=Math.max(240,Math.min(1360,y))
+ if(action==='interact')message=L.perform(r.state,u,type,id)
+ }
+ return {room,token,people:[...r.players.values()],state:r.state,message}
 }
-setInterval(()=>{for(let [k,r] of rooms){for(let [id,u] of r.players)if(Date.now()-u.ts>180000)r.players.delete(id);if(Date.now()-r.ts>3600000)rooms.delete(k)}},30000)
+setInterval(()=>{for(let [k,r] of rooms){for(let [id,u] of r.players)if(Date.now()-u.ts>180000){L.release(r.state,u);r.players.delete(id)}if(Date.now()-r.ts>3600000)rooms.delete(k)}},30000)
 http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  const path=req.url.split('?')[0]
  if(path==='/health')return res.end('ok')
  if((req.method==='GET'||req.method==='HEAD')&&files.has(path)){
  const f=files.get(path)
- res.setHeader('Content-Type',f.endsWith('.webp')?'image/webp':f.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8')
+ res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript; charset=utf-8':f.endsWith('.webp')?'image/webp':f.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8')
  return fs.createReadStream(__dirname+'/'+f).pipe(res)
  }
  if(req.method!=='POST'||req.url!=='/team'||!String(req.headers['content-type']).startsWith('application/json')){res.writeHead(404);return res.end()}

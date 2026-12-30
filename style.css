@@ -138,3 +138,45 @@ h1 span{color:#ffbfd0}
 #sea{background-color:#95e6f3}
 @media(max-height:480px){.title{padding-bottom:4vh}.title .crew{margin:7px auto}}
 @media(max-width:540px){.title{padding-bottom:16vh}.title .row{gap:9px}.title button{font-size:14px}}
+body.seaMode #sea{background:#77dfeb}
+#world{background:#78e3ea;isolation:isolate}
+#lagoon{width:2400px;height:1600px;position:absolute;top:0;left:0;transform-origin:0 0;background:url(assets/maps/lagoon.webp) center/100% 100%;pointer-events:none;will-change:transform}
+#lagoon .player img{width:74px}
+#lagoon .player .tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:17px}
+#me{z-index:4}
+#me:before{content:'';position:absolute;width:85px;height:22px;border-radius:50%;background:#15899b55;bottom:-4px;left:-5px}
+#me:after{content:'';position:absolute;left:-8px;right:-8px;height:26px;bottom:-6px;border-bottom:4px solid #fff;border-radius:50%}
+.thing,.rock{position:absolute;transform:translate(-50%,-50%);font-size:52px;line-height:1.1;filter:drop-shadow(0 4px 0 #277a8755)}
+.thing{z-index:1}
+.thing small{white-space:nowrap;font-size:19px;position:absolute;top:108%;left:50%;transform:translateX(-50%);border-radius:18px;padding:4px 12px;border:2px solid #393144;background:#fff9e7}
+.dock{font-size:72px}
+.item>div{animation:bob 3s infinite}
+.item small{border:0;background:#ffffffbd}
+.item.near:before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:85px;height:85px;border:4px dashed #fff;border-radius:50%}
+.bin,.plastic,.bottle{display:block;border:3px solid #38304a;color:#37354a;position:relative}
+.bin{background:#ffadc4;border-radius:10px 10px 19px 19px;width:80px;height:84px;font-size:43px;padding-top:24px}
+.bin.green{background:#96ebbb}
+.bin:before{content:'';position:absolute;background:#38485a;left:13px;right:13px;top:7px;height:13px;border-radius:10px}
+.bottle{width:32px;height:57px;border-radius:14px 14px 8px 8px;background:linear-gradient(#daf7ff 32%,#89c5fd 32% 75%,#e2fcff 75%);transform:rotate(38deg)}
+.bottle:before{content:'';position:absolute;top:-10px;left:4px;width:14px;height:8px;background:#738cd2;border:3px solid #38304a;border-radius:4px}
+.plastic{background:#f6fcffb8;width:52px;height:45px;border-radius:5px 5px 13px 13px;font-size:22px;padding-top:10px}
+.plastic:before{content:'';position:absolute;left:10px;top:-16px;border:3px solid #38304a;border-bottom:none;border-radius:12px 12px 0 0;width:20px;height:14px}
+#top,#area,#mini,#guide{position:absolute;z-index:6;font-size:clamp(13px,2.3vmin,18px)}
+#top{top:10px;left:10px;display:flex;gap:7px}
+#top button{padding:6px 11px}
+#area{top:63px;left:12px;background:#fff7e6e8;padding:3px 11px;border-radius:18px;pointer-events:none}
+#mini{right:10px;top:10px;width:clamp(120px,20vw,208px);height:clamp(80px,13.333vw,139px);background:url(assets/maps/lagoon.webp) center/cover;border:3px solid var(--ink);box-shadow:0 0 0 3px white;border-radius:14px;overflow:hidden;pointer-events:none}
+#mini i,#viewfinder{position:absolute}
+#viewfinder{background:#ffffff36;border:1.5px solid #055473}
+#mini i{width:9px;height:9px;border-radius:50%;background:white;border:1.6px solid #343247;transform:translate(-50%,-50%)}
+#mini .friend{background:#5379fc}
+#mini .ok{background:#39d484}
+#mini .dest{background:#ffcd33;border-radius:2px;box-shadow:0 0 0 2px #fff}
+#mini #you{width:12px;height:12px;background:#ff5082;box-shadow:0 0 0 2px #fff}
+#guide{bottom:11px;left:50%;transform:translateX(-50%);max-width:calc(100% - 308px);width:max-content;pointer-events:none}
+#guide #hint{position:static;transform:none;font-size:inherit;color:#453549;padding:6px 12px;border-radius:18px;border:2px solid #40314c;max-width:100%;width:auto;background:#fffaea}
+#cargo{background:#fbe1ef;padding:3px 13px;border-radius:12px 12px 0 0;display:inline-block;font-size:.88em}
+#action{font-size:clamp(14px,2vmin,19px);max-width:150px;min-width:108px;min-height:53px}
+#action:disabled{opacity:.93;background:#fff7e2;color:#584963}
+.tasklist article{font-weight:400;font-size:.85em;text-align:left;padding:10px;background:#e4f8ef;border-radius:12px}
+@media(max-width:600px){#guide{bottom:112px;max-width:94vw}#top{gap:4px;left:5px}#top button{padding:5px 7px}#mini{width:105px;height:70px}#area{left:5px}#action{max-width:131px}}
